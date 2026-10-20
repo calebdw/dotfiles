@@ -115,7 +115,12 @@ local servers = {
   neocmake = {}, -- CMake; the pypi cmake-language-server is stuck on pygls 1.x
   -- 'ocamllsp', -- OCaml
   phpantom_lsp = {
-    cmd = { vim.fn.expand('~/.cargo/bin/phpantom_lsp') }, -- use global installation over mason
+    -- cargo-installed master build if present, else the system package; never mason
+    cmd = {
+      vim.fn.executable(vim.fn.expand('~/.cargo/bin/phpantom_lsp')) == 1
+          and vim.fn.expand('~/.cargo/bin/phpantom_lsp')
+        or '/usr/bin/phpantom_lsp',
+    },
     root_markers = { '.jj' },
   },
   pyright = {

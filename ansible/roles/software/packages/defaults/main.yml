@@ -43,7 +43,10 @@ packages_pacman:
   - fuse2 # AppImages mount through FUSE 2, which Arch does not ship by default
 
 packages_aur:
-  - phpantom_lsp
+  # Prebuilt: the source package compiles twice per update (release build,
+  # then a debug build for `cargo test`). A master build in ~/.cargo/bin
+  # takes precedence when present; this is the fallback.
+  - phpantom_lsp-bin
   # Both halves named explicitly, server first. The pgadmin4 meta package
   # would build server + desktop + web from source and drag in apache for a
   # web deployment you do not use -- but -desktop-bin alone is not enough
