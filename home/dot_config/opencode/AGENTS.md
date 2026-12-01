@@ -38,3 +38,27 @@
   I want to review before squashing.
 - When squashing two jj commits that have messages, Neovim open and you will hang;
   either use `--use-destination-message` or provide a message with `--message`
+
+## jj Workspaces
+
+Unless I say otherwise, do all work in a jj repository inside a dedicated jj
+workspace, never in the default workspace. I keep the default workspace clean
+so I can review and switch between changes without disturbing other agents.
+
+- Before making changes, check `jj workspace list` and `jj workspace root`. If
+  you are already inside a non-default workspace, work there; do not nest
+  another one.
+- Workspaces live inside the repository at `./workspaces/<name>`, relative to
+  the repository root of the default workspace. Never create them as sibling
+  or parent directories. `/workspaces` is globally git-ignored, so they will
+  not be snapshotted by the default workspace.
+- Use a short, descriptive kebab-case name that matches the task, for example:
+  `jj workspace add workspaces/fix-login-timeout --name fix-login-timeout`
+- After creating it, run every command from the workspace directory (set the
+  working directory for shell commands to it) and read/edit files using paths
+  inside the workspace. Never modify files in the default workspace.
+- If the workspace reports a stale working copy, run `jj workspace update-stale`.
+- Commit and describe changes in the workspace as usual, but leave the
+  workspace in place when done so I can review it. Do not run
+  `jj workspace forget` or delete the directory unless I ask.
+- When finished, tell me the workspace name, path, and the change IDs created.
