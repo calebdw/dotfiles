@@ -5,5 +5,11 @@
   },
   "session": {
     "sidebar": "auto"
+  },
+  "tabs": {
+    "mode": "auto"
+  },
+  "keybinds": {
+    "session.tab.reopen": "alt+shift+t"
   }
 }
