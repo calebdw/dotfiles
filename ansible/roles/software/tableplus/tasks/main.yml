@@ -22,3 +22,12 @@
     src: tableplus.desktop
     dest: /usr/share/applications/tableplus.desktop
     mode: '0644'
+  register: tableplus_desktop
+
+# The pacman hook that rebuilds mimeinfo.cache only fires on package
+# transactions, so the tableplus:// handler needs a manual refresh.
+- name: 'register the tableplus:// url handler'
+  become: true
+  when: tableplus_desktop.changed
+  ansible.builtin.command:
+    cmd: update-desktop-database /usr/share/applications
