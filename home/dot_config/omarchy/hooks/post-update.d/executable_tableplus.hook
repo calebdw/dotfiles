@@ -1,0 +1,9 @@
+#!/bin/bash
+
+set -e
+
+# TablePlus lives outside pacman, so `omarchy update` would never touch it.
+# The hook runs inside the update's sudo keepalive, so this does not prompt.
+if [[ -x $HOME/.local/bin/tableplus-update ]]; then
+  "$HOME/.local/bin/tableplus-update"
+fi

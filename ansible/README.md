@@ -40,7 +40,7 @@ Grouped by subject, referenced by path (`roles_path = ./roles`).
 | `software/packages` | packages that need no configuring |
 | `software/protonmail-bridge` | Qt GUI, cert trust, aerc seed; login is a pause; headless unit stays off |
 | `software/davmail` | package, user unit, enablement |
-| `software/tableplus` | current vendor deb; AUR pins a yanked build |
+| `software/tableplus` | vendor deb via `tableplus-update`, rerun by the post-update hook; AUR pins a yanked build |
 | `software/tuitube` | vendor installer |
 | `software/xiphos` | package, sword modules, one-shot settings seed |
 | `software/calibre` | official binary via `calibre-bin`; KFX Input; durable prefs only |

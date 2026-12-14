@@ -1,0 +1,64 @@
+#!/bin/bash
+
+# TablePlus ships only a Debian deb and keeps just the current build on its
+# pool, so the AUR package 404s whenever it lags a release. This installs the
+# current build into /opt/tableplus straight from the vendor apt index, and
+# does nothing when the installed version already matches. Run from the
+# Omarchy post-update hook and from ansible/roles/software/tableplus.
+
+set -euo pipefail
+
+case $(uname -m) in
+  x86_64) repo=https://deb.tableplus.com/debian/24 arch=amd64 ;;
+  aarch64) repo=https://deb.tableplus.com/debian/24-arm arch=arm64 ;;
+  *) echo "tableplus-update: unsupported arch $(uname -m)" >&2; exit 1 ;;
+esac
+
+prefix=/opt/tableplus
+stamp=$prefix/.version
+
+packages=$(curl -fsSL "$repo/dists/tableplus/main/binary-$arch/Packages")
+field() { awk -v k="$1:" '$1 == k { print $2; exit }' <<<"$packages"; }
+version=$(field Version)
+filename=$(field Filename)
+sha256=$(field SHA256)
+
+if [[ -z $version || -z $filename || -z $sha256 ]]; then
+  echo "tableplus-update: could not parse $repo Packages index" >&2
+  exit 1
+fi
+
+installed=$(cat "$stamp" 2>/dev/null || true)
+if [[ $installed == "$version" && -x $prefix/tableplus ]]; then
+  echo "tableplus $version is current"
+  exit 0
+fi
+
+echo "tableplus ${installed:-none} -> $version"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+curl -fsSL -o "$work/tableplus.deb" "$repo/$filename"
+echo "$sha256  $work/tableplus.deb" | sha256sum -c --quiet -
+
+mkdir "$work/root"
+bsdtar -xOf "$work/tableplus.deb" 'data.tar.*' | bsdtar -x -C "$work/root"
+[[ -x $work/root/opt/tableplus/tableplus ]] || {
+  echo "tableplus-update: deb has no opt/tableplus/tableplus" >&2
+  exit 1
+}
+printf '%s\n' "$version" >"$work/root/opt/tableplus/.version"
+
+sudo rm -rf "$prefix.new" "$prefix.old"
+sudo cp -a "$work/root/opt/tableplus" "$prefix.new"
+sudo chown -R root:root "$prefix.new"
+[[ -e $prefix ]] && sudo mv "$prefix" "$prefix.old"
+sudo mv "$prefix.new" "$prefix"
+sudo rm -rf "$prefix.old"
+
+sudo install -d /usr/local/bin
+printf '#!/bin/sh\nexec %s/tableplus "$@"\n' "$prefix" | sudo tee /usr/local/bin/tableplus >/dev/null
+sudo chmod 755 /usr/local/bin/tableplus
+
+echo "tableplus $version installed"

@@ -1,7 +1,8 @@
 [Desktop Entry]
 Name=TablePlus
 Type=Application
-Exec=/usr/local/bin/tableplus
+Exec=/usr/local/bin/tableplus %u
 Icon=/opt/tableplus/resource/image/logo.png
 Categories=Development
+MimeType=x-scheme-handler/tableplus;
 Terminal=false
